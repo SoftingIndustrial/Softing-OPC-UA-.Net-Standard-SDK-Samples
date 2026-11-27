@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -8,12 +8,12 @@
  * 
  * ======================================================================*/
 
-using System;
-using System.Text;
-using System.IO;
-using System.Xml;
-using System.Data;
 using Opc.Ua;
+using System;
+using System.Data;
+using System.IO;
+using System.Text;
+using System.Xml;
 
 namespace SampleServer.HistoricalDataAccess
 {

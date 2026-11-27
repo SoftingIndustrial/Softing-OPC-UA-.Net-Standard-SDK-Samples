@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -22,14 +22,19 @@ namespace SampleClient.Samples
     /// </summary>
     public class ReverseConnectClient
     {
+        /// <summary>
+        /// The default reconnect period in ms.
+        /// </summary>
+        public const int DefaultReconnectPeriod = 1000;
+        private const int DefaultMaximumWaitForReverseConnectRequest = 45000;
+        private const int DefaultSessionTimeout = 100000;
+
         #region Private Fields
 
         private readonly UaApplication m_application;
         private string m_reverseConnectUrl;
         private string m_serverApplicationUri;
         private CertificateIdentifier m_reverseConnectServerCertificateIdentifier;
-
-        private int m_maximumWaitForReverseConnectRequest = 45000;
         private static EndpointsDescriptionSearchingState m_endpointsDescriptionSearchingState;
         private Dictionary<string, EndpointDescriptionEx> m_receivedEndpointsDescription = new Dictionary<string, EndpointDescriptionEx>();
 
@@ -88,7 +93,7 @@ namespace SampleClient.Samples
                         if (connectAsync)
                         {
                             // trigger connect session asynchronously. The execution will continue immediately and will not wait for the method to complete
-                            _ = ConnectTestAsync(session).ConfigureAwait(false);
+                            _ = ConnectTestAsync(session).ContinueWith((task) => session.Dispose());
                         }
                         else
                         {
@@ -119,15 +124,15 @@ namespace SampleClient.Samples
         {
             try
             {
-                Console.WriteLine("\nDetect reverse connection endpoints '{0}' into a specified time interval. \nPlease wait {1} milliseconds to receive detected connection endpoints.", m_reverseConnectUrl, m_maximumWaitForReverseConnectRequest);
-
+                Console.WriteLine("\nDetect reverse connection endpoints '{0}' into a specified time interval. \nPlease wait {1} milliseconds to " +
+                    "receive detected connection endpoints.", m_reverseConnectUrl, DefaultMaximumWaitForReverseConnectRequest);
                 m_receivedEndpointsDescription.Clear();
 
                 Console.WriteLine("\n\tDetecting active endpoints.\n");
 
                 ClientSession.CurrentReconnectMode = ReconnectMode.LegacyImplementation;
 
-                m_endpointsDescriptionSearchingState = new EndpointsDescriptionSearchingState(m_maximumWaitForReverseConnectRequest);
+                m_endpointsDescriptionSearchingState = new EndpointsDescriptionSearchingState(DefaultMaximumWaitForReverseConnectRequest);
                 m_application.GetEndpointsReceived += OnEndpointsReceived;
                 var endpoints = await m_application.GetEndpointsAsync(m_reverseConnectUrl, null, m_endpointsDescriptionSearchingState).ConfigureAwait(false);
                 m_application.GetEndpointsReceived -= OnEndpointsReceived;
@@ -146,16 +151,16 @@ namespace SampleClient.Samples
                                endpoint.SecurityPolicy);
 
                         Console.WriteLine("\n\tCreate session for endpoint: {0}", endpointToString);
-                        ClientSession session = CreateReverseConnectSession("ReverseConnectSession" + index++, endpoint.ApplicationUri,
-                            endpoint.SecurityMode, (SecurityPolicy)Enum.Parse(typeof(SecurityPolicy), endpoint.SecurityPolicy),
-                            endpoint.Encoding[0], new UserIdentity(), ReconnectMode.LegacyImplementation);
+                        ClientSession session = CreateReverseConnectSession("ReverseConnectSession" + index++ + "-SessionReconnectHandler", m_serverApplicationUri,
+                                endpoint.SecurityMode, (SecurityPolicy)Enum.Parse(typeof(SecurityPolicy), endpoint.SecurityPolicy),
+                                endpoint.Encoding[0], new UserIdentity(), ReconnectMode.LegacyImplementation);
 
                         // set discovery endpoint on session
                         session.InitializeWithDiscoveryEndpointDescription(endpoint);
                         if (connectAsync)
                         {
                             // trigger connect session asynchronously. The execution will continue immediately and will not wait for the method to complete
-                            _ = ConnectTestAsync(session).ConfigureAwait(false);
+                            _ = ConnectTestAsync(session).ContinueWith((task) => session.Dispose());
                         }
                         else
                         {
@@ -178,7 +183,7 @@ namespace SampleClient.Samples
         }
 
         /// <summary>
-        /// Reverse connect - Reconnect session using SessionReconnectHandler mode
+        /// Reverse connect - Reconnect session using SessionReconnectHandler reconnect mode
         /// </summary>
         /// <returns></returns>
         public async Task ReverseConnectReconnectUsingSessionReconnectHandler()
@@ -202,14 +207,19 @@ namespace SampleClient.Samples
                         endpoints[0].SecurityMode, (SecurityPolicy)Enum.Parse(typeof(SecurityPolicy), endpoints[0].SecurityPolicy),
                         endpoints[0].Encoding[0], new UserIdentity(), ReconnectMode.SessionReconnectHandler);
 
+                    if (session != null)
+                    {
+                        session.DeleteOnDisconnect = false;
+                    }
+
                     Console.WriteLine("\n\tEndpoint: {0}", session.SessionName);
 
                     // set discovery endpoint on session
                     session.InitializeWithDiscoveryEndpointDescription(endpoints[0]);
 
-                    session.ReconnectPeriod = 15000;
-                    session.Timeout = 100000;
-                    session.MaximumWaitForReverseConnectRequest = 100000;
+                    session.ReconnectPeriod = DefaultReconnectPeriod;
+                    session.Timeout = DefaultSessionTimeout;
+                    session.MaximumWaitForReverseConnectRequest = DefaultMaximumWaitForReverseConnectRequest;
 
                     // trigger connect session asynchronously. The execution will continue immediately and will not wait for the method to complete
                     Console.WriteLine("Connecting session {0}...", session.SessionName);
@@ -224,12 +234,73 @@ namespace SampleClient.Samples
                 }
                 catch (Exception ex)
                 {
-                    Program.PrintException("ReverseConnectReconnectUsingSessionReconnectHandler.CreateConnection to endpoint:" + endpoints[0], ex);
+                    Program.PrintException("ReverseConnectReconnectUsingSessionReconnectHandler.CreateReverseConnectSession to endpoint:" + endpoints[0], ex);
                 }
             }
             catch (Exception ex)
             {
                 Program.PrintException("ReverseConnectReconnectUsingSessionReconnectHandler", ex);
+            }
+        }
+
+        /// <summary>
+        /// Reverse connect - Reconnect session using Legacy reconnect mode
+        /// </summary>
+        /// <returns></returns>
+        public async Task ReverseConnectReconnectUsingLegacyReconnectMode()
+        {
+            try
+            {
+                ClientSession.CurrentReconnectMode = ReconnectMode.LegacyImplementation;
+
+                Console.WriteLine("\nGet Endpoints of '{0}' using reverse connection endpoint '{1}'", m_serverApplicationUri, m_reverseConnectUrl);
+                var endpoints = await m_application.GetEndpointsAsync(m_reverseConnectUrl, m_serverApplicationUri).ConfigureAwait(false);
+
+                try
+                {
+                    string endpointToString = string.Format("{0} - {1} - {2}",
+                           endpoints[0].EndpointUrl,
+                           endpoints[0].SecurityMode,
+                           endpoints[0].SecurityPolicy);
+
+                    Console.WriteLine("\n\tCreate session for endpoint: {0}", endpointToString);
+                    ClientSession session = CreateReverseConnectSession("ReverseConnectSession0-LegacyReconnectMode", m_serverApplicationUri,
+                        endpoints[0].SecurityMode, (SecurityPolicy)Enum.Parse(typeof(SecurityPolicy), endpoints[0].SecurityPolicy),
+                        endpoints[0].Encoding[0], new UserIdentity(), ReconnectMode.LegacyImplementation);
+
+                    if (session != null)
+                    {
+                        session.DeleteOnDisconnect = true;
+                    }
+
+                    Console.WriteLine("\n\tEndpoint: {0}", session.SessionName);
+
+                    // set discovery endpoint on session
+                    session.InitializeWithDiscoveryEndpointDescription(endpoints[0]);
+
+                    session.ReconnectPeriod = DefaultReconnectPeriod;
+                    session.Timeout = DefaultSessionTimeout;
+                    session.MaximumWaitForReverseConnectRequest = DefaultMaximumWaitForReverseConnectRequest;
+
+                    // trigger connect session asynchronously. The execution will continue immediately and will not wait for the method to complete
+                    Console.WriteLine("Connecting session {0}...", session.SessionName);
+
+                    await session.ConnectAsync(false, true).ConfigureAwait(false);
+
+                    Console.WriteLine("Session state = {0} for endpoint = {1}. Success!", session.CurrentState, session.Url);
+                    if (session == null)
+                    {
+                        Console.WriteLine("Session instance is missing !");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Program.PrintException("ReverseConnectReconnectUsingLegacyReconnectMode.CreateReverseConnectSession to endpoint:" + endpoints[0], ex);
+                }
+            }
+            catch (Exception ex)
+            {
+                Program.PrintException("ReverseConnectReconnectUsingLegacyReconnectMode", ex);
             }
         }
 
@@ -304,7 +375,7 @@ namespace SampleClient.Samples
                     securityMode, securityPolicy, messageEncoding, userId);
                 Console.WriteLine("The session was created.");
 
-                session.Timeout = 100000;
+                session.Timeout = DefaultSessionTimeout;
                 session.MaximumWaitForReverseConnectRequest = 150000;
                 session.SessionName = sessionName;
 

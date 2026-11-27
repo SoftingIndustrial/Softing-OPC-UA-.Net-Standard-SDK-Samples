@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.PubSub" Version="1.5.376.235-beta" />
+    <PackageReference Include="SoftingIndustrial.OpcUa.Opc.Ua.PubSub" Version="1.5.376.1074-beta" />
   </ItemGroup>
 
 <ItemGroup>

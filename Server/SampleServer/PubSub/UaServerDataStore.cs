@@ -1,5 +1,5 @@
 ﻿/* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -9,10 +9,9 @@
  * ======================================================================*/
 
 using Opc.Ua;
-using Opc.Ua.Server;
 using Opc.Ua.PubSub;
+using Opc.Ua.Server;
 using Softing.Opc.Ua.Server;
-using System.Collections.Generic;
 
 namespace SampleServer.PubSub
 {

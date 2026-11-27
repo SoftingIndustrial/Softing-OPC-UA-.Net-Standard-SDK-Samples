@@ -407,3 +407,8 @@ FodyWeavers.xsd
 /src/TestApps/CTT/1.4.9.398/SoftingUASampleServer/PKI/CA/certs/52B80B136AA70585827E15A466059239547FCAA0.der
 /src/TestApps/CTT/1.4.9.398/SoftingUASampleServer_modifiedScripts/RunCTT_Tests - Copy.bat
 /src/TestApps/CTT/1.4.9.398/SoftingUASampleServer_modifiedScripts/RunCTT_Tests.bat
+
+# Sample user certificates shipped with the client samples (*.pfx is ignored above)
+!Client/SampleClient/Files/opcuser.pfx
+!Client/SampleClient/Files/opcuserPwd.pfx
+!Client/SampleClient/Files/ECC/opcuser_nistP256.pfx

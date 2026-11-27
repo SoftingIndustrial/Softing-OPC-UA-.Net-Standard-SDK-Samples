@@ -62,8 +62,8 @@
         <SecurityLevel>0</SecurityLevel>
       </ServerSecurityPolicy>
     </SecurityPolicies>
-    <MinRequestThreadCount>10</MinRequestThreadCount>
-    <MaxRequestThreadCount>100</MaxRequestThreadCount>
+    <MinRequestThreadCount>5</MinRequestThreadCount>
+    <MaxRequestThreadCount>500</MaxRequestThreadCount>
     <MaxQueuedRequestCount>200</MaxQueuedRequestCount>
     <UserTokenPolicies xmlns:d3p1="http://opcfoundation.org/UA/2008/02/Types.xsd">
       <d3p1:UserTokenPolicy>

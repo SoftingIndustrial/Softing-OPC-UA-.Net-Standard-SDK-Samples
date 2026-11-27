@@ -116,7 +116,7 @@
 	  <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
 	  
 	  <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
-	  <PackageReference Include="System.Security.Principal.Windows" Version="4.7.0" />
+	  <PackageReference Include="System.Security.Principal.Windows" Version="5.0.0" />
   </ItemGroup>
 
 

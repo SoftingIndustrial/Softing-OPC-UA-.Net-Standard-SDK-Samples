@@ -70,14 +70,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.PubSub" Version="1.5.376.235-beta" />
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Server" Version="1.5.376.235" />
     <PackageReference Include="Serilog" Version="3.1.1" />
     <PackageReference Include="Serilog.Expressions" Version="4.0.0" />
     <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
     <PackageReference Include="Serilog.Sinks.Debug" Version="2.0.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="SoftingIndustrial.OpcUa.Opc.Ua.PubSub" Version="1.5.376.1074-beta" />
+    <PackageReference Include="SoftingIndustrial.OpcUa.Opc.Ua.Server" Version="1.5.376.1074" />
 	  
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
     <PackageReference Include="System.Security.Principal.Windows" Version="4.7.0" />
@@ -88,8 +88,14 @@
   </ItemGroup>
 
   <!--<ItemGroup >
-    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Bindings.Https" Version="1.5.376.235" />
+    <PackageReference Include="SoftingIndustrial.OpcUa.Opc.Ua.Bindings.Https" Version="1.5.376.1074" />
   </ItemGroup>-->
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+        <Reference Include="Softing.Opc.Ua.Server">
+          <HintPath>..\..\..\..\bin\net10.0\Softing.Opc.Ua.Server.dll</HintPath>
+        </Reference>
+  </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
     <Reference Include="Softing.Opc.Ua.Server">

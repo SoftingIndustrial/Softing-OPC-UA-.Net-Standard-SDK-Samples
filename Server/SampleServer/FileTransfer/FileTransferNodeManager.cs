@@ -1,5 +1,5 @@
 ﻿/* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -269,14 +269,7 @@ namespace SampleServer.FileTransfer
 
                 try
                 {
-                    using (FileStream fileStream = new FileStream(filePath, FileMode.Open))
-                    {
-                        byte[] bytes = new byte[fileStream.Length];
-                        fileStream.Read(bytes, 0, bytes.Length);
-                        fileStream.Close();
-
-                        value = bytes;
-                    }
+                    value = File.ReadAllBytes(filePath);
                 }
                 catch (Exception e)
                 {
@@ -321,13 +314,8 @@ namespace SampleServer.FileTransfer
                     {
                         using (Stream fileStreamTmp = File.OpenWrite(tmpFileName))
                         {
-                            byte[] bytes = new byte[fileStream.Length];
-                            fileStream.Read(bytes, 0, bytes.Length);
-                            fileStreamTmp.Write(bytes, 0, bytes.Length);
-                            fileStreamTmp.Close();
+                            fileStream.CopyTo(fileStreamTmp);
                         }
-
-                        fileStream.Close();
                     }
 
                     #endregion
@@ -470,9 +458,7 @@ namespace SampleServer.FileTransfer
                                     // The File state (offset)position should be set at the beginning to read all its content
                                     fileStateHandler.SetBeginPosition(context, method);
 
-                                    byte[] bytes = new byte[fileStream.Length];
-                                    fileStream.Read(bytes, 0, bytes.Length);
-                                    fileStreamTmp.Write(bytes, 0, bytes.Length);
+                                    fileStream.CopyTo(fileStreamTmp);
                                     fileStream.Close();
                                 }
                                 else

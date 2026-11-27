@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -28,7 +28,7 @@ namespace SampleClient.Samples
         /// <summary>
         /// The default reconnect period in ms.
         /// </summary>
-        public const int DefaultReconnectPeriod = 10000;
+        public const int DefaultReconnectPeriod = 1000;
 
         #region Private Fields
 
@@ -383,15 +383,41 @@ namespace SampleClient.Samples
         }
 
         /// <summary>
-        /// Create session, Connect and Reconnect using SessionReconnectHandler
+        /// Create session, Connect and Reconnect using SessionReconnectHandler reconnect mode
         /// </summary>
-        /// <returns></returns>
         public async Task ConnectAndReconnectUsingSessionReconnectHandler()
         {
             ClientSession session = CreateSession("SessionReconnectHandler", Program.ServerUrl,
                 MessageSecurityMode.None, SecurityPolicy.None, MessageEncoding.Binary, new UserIdentity());
 
+            if (session != null)
+            {
+                session.DeleteOnDisconnect = false;
+            }
+
             ClientSession.CurrentReconnectMode = ReconnectMode.SessionReconnectHandler;
+
+            session.ReconnectPeriod = DefaultReconnectPeriod;
+
+            Console.WriteLine("Connecting session {0}...", session.SessionName);
+            await session.ConnectAsync(false, true).ConfigureAwait(false);
+            Console.WriteLine("Session state = {0}. Success!", session.CurrentState);
+        }
+
+        /// <summary>
+        /// Create session, Connect and Reconnect using Legacy reconnect mode
+        /// </summary>
+        public async Task ConnectAndReconnectUsingLegacyReconnectMode()
+        {
+            ClientSession session = CreateSession("LegacyReconnectMode", Program.ServerUrl,
+                MessageSecurityMode.None, SecurityPolicy.None, MessageEncoding.Binary, new UserIdentity());
+
+            if (session != null)
+            {
+                session.DeleteOnDisconnect = true;
+            }
+
+            ClientSession.CurrentReconnectMode = ReconnectMode.LegacyImplementation;
 
             session.ReconnectPeriod = DefaultReconnectPeriod;
 
@@ -407,8 +433,7 @@ namespace SampleClient.Samples
         /// <summary>
         /// Creates Application's ApplicationConfiguration programmatically
         /// </summary>
-        /// <returns></returns>
-        private ApplicationConfiguration CreateAplicationConfiguration()
+        private ApplicationConfiguration CreateApplicationConfiguration()
         {
             Console.WriteLine("Creating ApplicationConfiguration for current UaApplication...");
             ApplicationConfiguration configuration = new ApplicationConfiguration();

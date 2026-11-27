@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -180,6 +180,8 @@ namespace SampleServer
                     .AddUserTokenPolicy(new Opc.Ua.UserTokenPolicy() { TokenType = Opc.Ua.UserTokenType.Anonymous, SecurityPolicyUri = "http://opcfoundation.org/UA/SecurityPolicy#None" })
                     .AddUserTokenPolicy(new Opc.Ua.UserTokenPolicy() { TokenType = Opc.Ua.UserTokenType.UserName, SecurityPolicyUri = "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256" })
                     .AddUserTokenPolicy(new Opc.Ua.UserTokenPolicy() { TokenType = Opc.Ua.UserTokenType.Certificate, SecurityPolicyUri = "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256" })
+                    .SetMinRequestThreadCount(5)
+                    .SetMaxRequestThreadCount(500)
                     .SetDiagnosticsEnabled(true)
                     .SetPublishingResolution(50)
                     .SetMaxMessageQueueSize(100)
@@ -212,14 +214,43 @@ namespace SampleServer
                         RejectTimeout = 20000
                     })
                 .AddSecurityConfigurationExt(
-                    "SoftingOpcUaSampleServer",
-                    "%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/pki",
+                    new CertificateIdentifierCollection()
+                    {
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleServer",
+                            CertificateTypeString = "RsaSha256"
+                       },
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleServer",
+                            CertificateTypeString = "NistP256"
+                       },
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleServer",
+                            CertificateTypeString = "NistP384"
+                       },
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleServer",
+                            CertificateTypeString = "BrainpoolP256r1"
+                       }
+                    },
                     "%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/pki",
                     "%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/pki")
-                    .SetRejectSHA1SignedCertificates(false)
-                    .SetUserRoleDirectory("%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/userRoles")
-                    .SetAddAppCertToTrustedStore(true)
-                    .AddCertificatePasswordProvider(certificatePasswordProvider)
+                .SetRejectSHA1SignedCertificates(false)
+                .SetUserRoleDirectory("%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/userRoles")
+                .SetAddAppCertToTrustedStore(true)
+                .AddCertificatePasswordProvider(certificatePasswordProvider)
                 .AddExtension<SampleServerConfiguration>(new XmlQualifiedName("SampleServerConfiguration"),
                     new SampleServerConfiguration() { TimerInterval = 1000, ClearCachedCertificatesInterval = 30000 })
                 .AddExtension<SerilogConfiguration>(new XmlQualifiedName("SerilogConfiguration"),
@@ -278,6 +309,8 @@ namespace SampleServer
                     .AddUserTokenPolicy(new Opc.Ua.UserTokenPolicy() { TokenType = Opc.Ua.UserTokenType.Anonymous, SecurityPolicyUri = "http://opcfoundation.org/UA/SecurityPolicy#None" })
                     .AddUserTokenPolicy(new Opc.Ua.UserTokenPolicy() { TokenType = Opc.Ua.UserTokenType.UserName, SecurityPolicyUri = "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256" })
                     .AddUserTokenPolicy(new Opc.Ua.UserTokenPolicy() { TokenType = Opc.Ua.UserTokenType.Certificate, SecurityPolicyUri = "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256" })
+                    .SetMinRequestThreadCount(5)
+                    .SetMaxRequestThreadCount(500)
                     .SetDiagnosticsEnabled(true)
                     .SetPublishingResolution(50)
                     .SetMaxMessageQueueSize(100)
@@ -295,6 +328,8 @@ namespace SampleServer
                     .SetNodeManagerSaveFile("SampleServer.nodes.xml")
                     .SetMaxPublishRequestCount(100)
                     .SetMaxSubscriptionCount(200)
+                    .SetMinRequestThreadCount(5)
+                    .SetMaxRequestThreadCount(500)
                     .AddServerProfile("http://opcfoundation.org/UA-Profile/Server/StandardUA2017")
                     .AddServerProfile("http://opcfoundation.org/UA-Profile/Server/DataAccess")
                     .AddServerProfile("http://opcfoundation.org/UA-Profile/Server/Methods")

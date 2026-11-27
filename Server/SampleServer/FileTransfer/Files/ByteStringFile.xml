@@ -62,9 +62,14 @@
         <SecurityLevel>0</SecurityLevel>
       </ServerSecurityPolicy>
     </SecurityPolicies>
-    <MinRequestThreadCount>10</MinRequestThreadCount>
-    <MaxRequestThreadCount>100</MaxRequestThreadCount>
+
+    <!--The minimum number of threads assigned to processing requests.-->
+    <MinRequestThreadCount>5</MinRequestThreadCount>
+    <!--The maximum number of threads assigned to processing requests. A held PublishRequest occupies a request worker until it is answered, so allow more workers than MaxPublishRequestCount x publishing sessions. -->
+    <MaxRequestThreadCount>500</MaxRequestThreadCount>
+    
     <MaxQueuedRequestCount>200</MaxQueuedRequestCount>
+    
     <UserTokenPolicies xmlns:d3p1="http://opcfoundation.org/UA/2008/02/Types.xsd">
       <d3p1:UserTokenPolicy>
         <d3p1:PolicyId i:nil="true" />
