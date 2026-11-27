@@ -149,6 +149,9 @@
     <!-- The lifetime of a SecurityToken in milliseconds.
          This specifies how long a security token can be used without renewal. -->
     <SecurityTokenLifetime>3600000</SecurityTokenLifetime>
+
+    <!--Default value is 200, set at transport level. Change only if needed.-->
+    <!--<MaxEncodingNestingLevels>200</MaxEncodingNestingLevels>-->
   </TransportQuotas>
 
   <!-- This element is only required for Client and ClientServer applications -->

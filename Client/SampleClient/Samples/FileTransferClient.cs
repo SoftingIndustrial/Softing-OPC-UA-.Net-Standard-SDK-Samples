@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -8,14 +8,12 @@
  *  
  * ======================================================================*/
 
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Opc.Ua;
-using Softing.Opc.Ua.Client;
-using SampleClient.Helpers;
-using System.IO;
 using Opc.Ua.Client;
+using SampleClient.Helpers;
+using Softing.Opc.Ua.Client;
+using System;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace SampleClient.Samples

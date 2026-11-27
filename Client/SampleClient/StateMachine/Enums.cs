@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -21,6 +21,7 @@ namespace SampleClient.StateMachine
         Discovery,
         Connects,
         GDS,
+        Reconnect,
         Browse,
         MonitoredEventsAlarms,
         MonitoredItems,
@@ -66,15 +67,19 @@ namespace SampleClient.StateMachine
         ConnectSampleECCBrainpoolP256r1,
         ConnectSampleECCBrainpoolP384r1,
         EndConnectSample,
-        ConnectAndReconnectSample,
+        ConnectReconnectHandlerMode,
         ReverseConnectSample,
-        ReverseConnectAndReconnectSample,
+        ConnectLegacyReconnectMode,
+        ReverseConnectLegacyReconnectMode,
+        ReverseConnectSessionReconnectHandlerMode,
         ReverseConnectSampleTimeout,
         ReverseConnectSampleAsync,
         StartDiscoverySample,
         EndDiscoverySample,
         StartGDSSample,
+        StartReconnectSample,
         EndGDSSample,
+        EndReconnectSample,
         EndDiscoveryConnect,
 
         StartGDSPullRegSignSample,

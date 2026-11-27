@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -51,8 +51,6 @@ namespace SampleClient.Samples
         private ClientMonitoredItem m_miInt32;
 
         private ClientMonitoredItem m_miMotorTemperature;
-
-        private bool m_isDisposed = false;
 
         #endregion
 
@@ -120,7 +118,6 @@ namespace SampleClient.Samples
                 {
                     m_session.Dispose();
                     m_session = null;
-                    m_isDisposed = true;
                 }
                 m_subscription = null;
             }
@@ -146,7 +143,6 @@ namespace SampleClient.Samples
                     await m_session.DisconnectAsync(true).ConfigureAwait(false);
                     m_session.Dispose();
                     m_session = null;
-                    m_isDisposed = true;
                     Console.WriteLine("Session is disconnected.");
                 }
             }

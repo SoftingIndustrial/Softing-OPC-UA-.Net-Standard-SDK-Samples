@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -8,11 +8,12 @@
  * 
  * ======================================================================*/
 
-using System;
-using System.Collections.Generic;
 using Opc.Ua;
 using Opc.Ua.Server;
 using Softing.Opc.Ua.Server;
+using Softing.Opc.Ua.Server.Types;
+using System;
+using System.Collections.Generic;
 
 namespace SampleServer.Methods
 {
@@ -51,7 +52,7 @@ namespace SampleServer.Methods
 
                 // Create a root node and add a reference to external Server Objects Folder
                 FolderState root = CreateFolder(null, "Methods");
-                AddReference(root, ReferenceTypeIds.Organizes, true, ObjectIds.ObjectsFolder, true);               
+                AddReference(root, ReferenceTypeIds.Organizes, true, ObjectIds.ObjectsFolder, true);
 
                 #region Create Add Method
                 Argument[] inputArgumentsAdd = new Argument[]
@@ -111,6 +112,21 @@ namespace SampleServer.Methods
                 };
 
                 CreateMethod(root, "CountRefrigeratorStates", inputArgumentsCountRefrigeratorStates, outputArgumentsCountRefrigeratorStates, OnCountRefrigeratorStatesCall);
+                #endregion
+
+                #region Create Method with arguments of Structure type demo
+                Argument[] inputArgumentsVehicleStructure = new Argument[]
+                {
+                    new Argument() {Name = "DemoText", Description = "The Demo text value", DataType = DataTypeIds.String, ValueRank = ValueRanks.Scalar},
+                };
+
+                Argument[] outputArgumentsVehicleStructure = new Argument[]
+                {
+                    new Argument() {Name = "Vehicle", Description = "The Vehicle type value", DataType = DataTypeIds.Structure, ValueRank = ValueRanks.Scalar},
+                    new Argument() {Name = "State", Description = "The State value", DataType = DataTypeIds.LocalizedText, ValueRank = ValueRanks.Scalar}
+                };
+
+                CreateMethod(root, "GetVehicleTypeDemo", inputArgumentsVehicleStructure, outputArgumentsVehicleStructure, OnVehicleStructureDemoCall);
                 #endregion
             }
         }
@@ -201,7 +217,7 @@ namespace SampleServer.Methods
                         outputArguments[0] = new NodeId(new byte[0], NamespaceIndex);
                         break;
                 }
-                
+
                 return ServiceResult.Good;
             }
             catch
@@ -238,7 +254,57 @@ namespace SampleServer.Methods
             }
         }
 
-        
+        /// <summary>
+        /// Handles the method call with complex data type parameters
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="method"></param>
+        /// <param name="inputArguments"></param>
+        /// <param name="outputArguments"></param>
+        /// <returns></returns>
+        private ServiceResult OnVehicleStructureDemoCall(ISystemContext context, MethodState method, IList<object> inputArguments, IList<object> outputArguments)
+        {
+            // All arguments must be provided
+            if (inputArguments.Count < 1)
+            {
+                return StatusCodes.BadArgumentsMissing;
+            }
+
+            try
+            {
+                string demoText = inputArguments[0] as string;
+                if (demoText == "Sample") // or a valid string name
+                {
+                    NodeState nodeState = FindNodeInAddressSpace(new NodeId("ns=10;i=18"));
+                    if (nodeState != null)
+                    {
+                        // the output parameter should not be DataTypeState because in our implementation is encapsulated into a Variant at some point
+                        // avoid the DataTypeState and the usage of the following Variant
+                        // Variant variantState = new Variant(nodeState);
+
+                        StructuredValue vehicleStructureDemo = GetDefaultValueForDatatype(nodeState.NodeId) as StructuredValue;
+                        if (vehicleStructureDemo != null)
+                        {
+                            vehicleStructureDemo["Name"] = "Volvo";
+                        }
+
+                        outputArguments[0] = new List<StructuredValue>() { vehicleStructureDemo }.ToArray();
+                        outputArguments[1] = new LocalizedText("en-US", "The vehicle type was found!");
+                    }
+                    else
+                    {
+                        outputArguments[0] = null;
+                        outputArguments[1] = new LocalizedText("en-US", "The vehicle type was not found!");
+                    }
+                }
+                return ServiceResult.Good;
+            }
+            catch
+            {
+                return new ServiceResult(StatusCodes.BadInvalidArgument);
+            }
+        }
+
         #endregion
 
     }

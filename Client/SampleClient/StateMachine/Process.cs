@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -258,14 +258,20 @@ namespace SampleClient.StateMachine
             StateTransition gdsSample = new StateTransition(State.DiscoveryConnectGds, Command.StartGDSSample, "6", "Enter GDS Sample Menu");
             m_transitions.Add(gdsSample, State.GDS);
 
-            StateTransition connectAndReconnectSample = new StateTransition(State.DiscoveryConnectGds, Command.ConnectAndReconnectSample, "7", "Execute Connect and Reconnect using SessionReconnectHandler");
-            connectAndReconnectSample.ExecuteCommand += ConnectAndReconnectUsingSessionReconnectHandlerSample_ExecuteCommand;
-            m_transitions.Add(connectAndReconnectSample, State.DiscoveryConnectGds);
+            GDSMenu();
 
-            StateTransition reverseConnectAndReconnectSample = new StateTransition(State.DiscoveryConnectGds, Command.ReverseConnectAndReconnectSample, "8", "Execute Reverse Connect and Reconnect using SessionReconnectHandler");
-            reverseConnectAndReconnectSample.ExecuteCommand += ReverseConnectReconnectUsingSessionReconnectHandler_ExecuteCommand;
-            m_transitions.Add(reverseConnectAndReconnectSample, State.DiscoveryConnectGds);
+            //add Reconnect menu item
+            StateTransition reconnectSample = new StateTransition(State.DiscoveryConnectGds, Command.StartReconnectSample, "7", "Enter Reconnect Sample Menu");
+            m_transitions.Add(reconnectSample, State.Reconnect);
 
+            ReconnectMenu();
+
+            StateTransition endDiscoveryConnect = new StateTransition(State.DiscoveryConnectGds, Command.EndDiscoveryConnect, "0", "Back to Main Menu");
+            m_transitions.Add(endDiscoveryConnect, State.Main);
+        }
+
+        private void GDSMenu()
+        {
             //commands for GDS Pull Get Trust List
             StateTransition startGDSGetTrustListSample = new StateTransition(State.GDS, Command.StartGDSPullGetTrustListSample, "1", "Execute GDS Pull Get Trust List Sample");
             startGDSGetTrustListSample.ExecuteCommand += GdsPullTrustListSample_ExecuteCommand;
@@ -288,9 +294,28 @@ namespace SampleClient.StateMachine
 
             StateTransition endGDSSample = new StateTransition(State.GDS, Command.EndGDSSample, "0", "Back to Discovery/Connect Menu");
             m_transitions.Add(endGDSSample, State.DiscoveryConnectGds);
+        }
 
-            StateTransition endDiscoveryConnect = new StateTransition(State.DiscoveryConnectGds, Command.EndDiscoveryConnect, "0", "Back to Main Menu");
-            m_transitions.Add(endDiscoveryConnect, State.Main);
+        private void ReconnectMenu()
+        {
+            StateTransition connectReconnectHandlerMode = new StateTransition(State.Reconnect, Command.ConnectReconnectHandlerMode, "1", "Execute Simple Connect and Reconnect using SessionReconnectHandler");
+            connectReconnectHandlerMode.ExecuteCommand += ConnectAndReconnectUsingSessionReconnectHandlerSample_ExecuteCommand;
+            m_transitions.Add(connectReconnectHandlerMode, State.Reconnect);
+
+            StateTransition reverseSessionReconnectHandlerMode = new StateTransition(State.Reconnect, Command.ReverseConnectSessionReconnectHandlerMode, "2", "Execute Reverse Connect and Reconnect using SessionReconnectHandler");
+            reverseSessionReconnectHandlerMode.ExecuteCommand += ReverseConnectReconnectUsingSessionReconnectHandler_ExecuteCommand;
+            m_transitions.Add(reverseSessionReconnectHandlerMode, State.Reconnect);
+
+            StateTransition connectLegacyReconnectMode = new StateTransition(State.Reconnect, Command.ConnectLegacyReconnectMode, "3", "Execute Simple Connect and Reconnect using Legacy reconnect mode");
+            connectLegacyReconnectMode.ExecuteCommand += ConnectAndReconnectUsingLegacyReconnectModeSample_ExecuteCommand;
+            m_transitions.Add(connectLegacyReconnectMode, State.Reconnect);
+
+            StateTransition reverseLegacyReconnectMode = new StateTransition(State.Reconnect, Command.ReverseConnectLegacyReconnectMode, "4", "Execute Reverse Connect and Reconnect using Legacy reconnect mode");
+            reverseLegacyReconnectMode.ExecuteCommand += ReverseConnectReconnectUsingLegacyReconnectMode_ExecuteCommand;
+            m_transitions.Add(reverseLegacyReconnectMode, State.Reconnect);
+
+            StateTransition endReconnectSample = new StateTransition(State.Reconnect, Command.EndReconnectSample, "0", "Back to Discovery/Connect Menu");
+            m_transitions.Add(endReconnectSample, State.DiscoveryConnectGds);
         }
 
         /// <summary>
@@ -1093,6 +1118,26 @@ namespace SampleClient.StateMachine
             m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy = readNodesWithTypeNotInHierarchy;
         }
 
+        private async Task ConnectAndReconnectUsingLegacyReconnectModeSample_ExecuteCommand(object sender, EventArgs e)
+        {
+            // ConnectClient sample does not need to load data type dictionaries or to decode custom data types
+            bool rememberDecodeCustomDataTypes = m_application.ClientToolkitConfiguration.DecodeCustomDataTypes;
+            bool rememberDecodeDataTypeDictionaries = m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries;
+            bool readNodesWithTypeNotInHierarchy = m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy;
+
+            m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = false;
+            m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = false;
+            m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy = false;
+
+            ConnectClient connectClient = new ConnectClient(m_application);
+
+            await connectClient.ConnectAndReconnectUsingLegacyReconnectMode().ConfigureAwait(false);
+
+            m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = rememberDecodeCustomDataTypes;
+            m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = rememberDecodeDataTypeDictionaries;
+            m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy = readNodesWithTypeNotInHierarchy;
+        }
+
         private async Task ReverseConnectSample_ExecuteCommand(object sender, EventArgs e)
         {
             //ConnectClient sample does not need to load data type dictionaries or to decode custom data types
@@ -1168,6 +1213,23 @@ namespace SampleClient.StateMachine
             ReverseConnectClient reverseConnectClient = new ReverseConnectClient(m_application);
 
             await reverseConnectClient.ReverseConnectReconnectUsingSessionReconnectHandler().ConfigureAwait(false);
+
+            m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = rememberDecodeCustomDataTypes;
+            m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = rememberDecodeDataTypeDictionaries;
+        }
+
+        private async Task ReverseConnectReconnectUsingLegacyReconnectMode_ExecuteCommand(object sender, EventArgs e)
+        {
+            //ConnectClient sample does not need to load data type dictionaries or to decode custom data types
+            bool rememberDecodeCustomDataTypes = m_application.ClientToolkitConfiguration.DecodeCustomDataTypes;
+            bool rememberDecodeDataTypeDictionaries = m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries;
+            m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = false;
+            m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = false;
+            m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy = false;
+
+            ReverseConnectClient reverseConnectClient = new ReverseConnectClient(m_application);
+
+            await reverseConnectClient.ReverseConnectReconnectUsingLegacyReconnectMode().ConfigureAwait(false);
 
             m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = rememberDecodeCustomDataTypes;
             m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = rememberDecodeDataTypeDictionaries;

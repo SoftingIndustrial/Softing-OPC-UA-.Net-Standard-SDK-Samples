@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -10,15 +10,15 @@
 
 using Opc.Ua;
 using Opc.Ua.Gds;
+using Opc.Ua.Security.Certificates;
 using Softing.Opc.Ua.Client;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
-using Opc.Ua.Security.Certificates;
-using static Opc.Ua.Utils;
 using System.Threading.Tasks;
+using static Opc.Ua.Utils;
 
 namespace SampleClient.Samples
 {
@@ -210,7 +210,9 @@ namespace SampleClient.Samples
 
                                     if (privateKey != null && privateKey.Length > 0)
                                     {
-                                        var x509 = new X509Certificate2(privateKey, (string)null, X509KeyStorageFlags.Exportable);
+                                        X509Certificate2 x509 = X509CertificateLoader.LoadPkcs12(privateKey,
+                                            null,
+                                            X509KeyStorageFlags.Exportable);
                                         privateKey = x509.Export(X509ContentType.Pfx);
                                     }                                   
 

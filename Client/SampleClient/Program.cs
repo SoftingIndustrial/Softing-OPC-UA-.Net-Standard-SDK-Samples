@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -8,20 +8,17 @@
  * 
  * ======================================================================*/
 
-using System;
-using System.Xml;
-
-using Opc.Ua;
-
-using Softing.Opc.Ua.Client;
-using Softing.Opc.Ua.Configuration;
-using SampleClient.StateMachine;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Opc.Ua;
+using SampleClient.StateMachine;
 using Serilog;
 using Serilog.Events;
+using Softing.Opc.Ua.Client;
+using Softing.Opc.Ua.Configuration;
+using System;
+using System.Threading.Tasks;
+using System.Xml;
 using static Opc.Ua.Utils;
-
 
 namespace SampleClient
 {
@@ -207,8 +204,37 @@ namespace SampleClient
                     .SetMinSubscriptionLifetime(11000)
                     .AddWellKnownDiscoveryUrls("opc.tcp://{0}:4840/UADiscovery")
                 .AddSecurityConfigurationExt(
-                    "SoftingOpcUaSampleClient",
-                    "%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/pki",
+                    new CertificateIdentifierCollection()
+                    {
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleClient",
+                            CertificateTypeString = "RsaSha256"
+                       },
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleClient",
+                            CertificateTypeString = "NistP256"
+                       },
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleClient",
+                            CertificateTypeString = "NistP384"
+                       },
+                       new CertificateIdentifier()
+                       {
+                            StoreType = CertificateStoreType.Directory,
+                            StorePath = @"%CommonApplicationData%\Softing\OpcUaNetStandardToolkit\pki\own",
+                            SubjectName = "SoftingOpcUaSampleClient",
+                            CertificateTypeString = "BrainpoolP256r1"
+                       }
+                    },
                     "%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/pki",
                     "%CommonApplicationData%/Softing/OpcUaNetStandardToolkit/pki")
                     .SetRejectSHA1SignedCertificates(false)

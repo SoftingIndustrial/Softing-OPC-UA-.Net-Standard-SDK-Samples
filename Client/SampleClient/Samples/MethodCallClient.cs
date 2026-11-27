@@ -1,5 +1,5 @@
 /* ========================================================================
- * Copyright © 2011-2025 Softing Industrial Automation GmbH. 
+ * Copyright © 2011-2026 Softing Industrial Automation GmbH. 
  * All rights reserved.
  * 
  * The Software is subject to the Softing Industrial Automation GmbH’s 
@@ -20,7 +20,7 @@ namespace SampleClient.Samples
     /// <summary>
     /// Class that contains sample code for method call functionality
     /// </summary>
-    class MethodCallClient
+    class MethodCallClient : IDisposable
     {
         #region Private Fields
 
@@ -55,7 +55,7 @@ namespace SampleClient.Samples
             MethodCall();
 
             CountRefrigeratorStatesMethodCall();
-            
+
             MethodCallAsync();
         }
 
@@ -162,15 +162,23 @@ namespace SampleClient.Samples
         /// Asynchronously call method with simple and complex parameters
         /// </summary>
         public async Task CallAsync()
-        {           
+        {
             await MultiplyMethodCallAsync();
 
             await CountRefrigeratorStatesMethodCallAsync();
+
+            await GetVehicleMethodCallAsync();
         }
 
         /// <summary>
         /// Call a methods on server asynchronously
         /// </summary>
+        /// <remarks>
+        /// The call is issued through <see cref="CallAsync(NodeId, NodeId, IList{object}, object)"/>, 
+        /// which uses the asynchronous programming model (<c>BeginCall</c> / <c>EndCall</c>). 
+        /// The result is delivered later to the <c>OnCallComplete</c> callback,
+        /// where <c>EndCall</c> is invoked.
+        /// </remarks> 
         public void MethodCallAsync()
         {
             if (m_session == null)
@@ -317,6 +325,87 @@ namespace SampleClient.Samples
                 Program.PrintException("CountRefrigeratorStatesMethodCallAsync", ex);
             }
         }
+
+        /// <summary>
+        /// Asynchronously call method with complex data type parameters
+        /// </summary>
+        private async Task GetVehicleMethodCallAsync()
+        {
+            if (m_session == null)
+            {
+                Console.WriteLine("GetVehicleMethodCallAsync: The session is not initialized!");
+                return;
+            }
+
+            /*Select the method from the address space*/
+            //Browse Path: Root\Objects\Methods
+            NodeId parentObjectId = new NodeId("ns=5;i=1");
+
+            //Browse Path: Root\Objects\Methods\CountRefrigeratorStates
+            string methodPath = "Root\\Objects\\Methods\\GetVehicleTypeDemo";
+            NodeId methodId = new NodeId("ns=5;i=14");
+
+            List<Argument> inputArguments;
+            List<Argument> outputArguments;
+            m_session.GetMethodArguments(methodId, out inputArguments, out outputArguments);
+
+            Console.WriteLine("\nMethod '{0}' is called with the following arguments:", methodPath);
+            for (int i = 0; i < inputArguments.Count; i++)
+            {
+                Console.WriteLine("InputArguments[{0}]= {1}", i, inputArguments[i]);
+            }
+
+            try
+            {
+                /*initialize input arguments*/
+                if (inputArguments.Count == 1)
+                {
+                    inputArguments[0].Value = "Sample";
+                }
+                CallResponse response = await m_session.CallAsync(parentObjectId, methodId, new List<object> { inputArguments[0].Value }).ConfigureAwait(false);
+                Console.WriteLine($"Status Code is: {response.ResponseHeader.ServiceResult}");
+
+                if (response != null)
+                {
+                    Console.WriteLine("Output arguments are:");
+                    for (int i = 0; i < response.Results?[0]?.OutputArguments?.Count; i++)
+                    {
+                        object outpuArgumentValue = response.Results[0].OutputArguments[i].Value;
+                        if (outpuArgumentValue is ExtensionObject[])
+                        {
+                            Array arrayValue = outpuArgumentValue as Array;
+                            if (arrayValue != null)
+                            {
+                                foreach (ExtensionObject value in arrayValue)
+                                {
+                                    if (value.Body != null && value.Body is StructuredValue)
+                                    {
+                                        StructuredValue structuredValue = value.Body as StructuredValue;
+                                        if (structuredValue != null)
+                                        {
+                                            Console.WriteLine($"  output[{i}]= Car Name: {structuredValue["Name"]} State: {structuredValue["State"]}");
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine($"  output[{i}]= {outpuArgumentValue}");
+                        }
+                    }
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine($"Method '{methodPath}' returned null.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Program.PrintException("GetVehicleMethodCallAsync", ex);
+            }
+        }
         #endregion
 
         #region Initialize & DisconnectSession
@@ -326,16 +415,16 @@ namespace SampleClient.Samples
         /// </summary>
         public async Task InitializeSession()
         {
-            if (m_session == null)
+            try
             {
-                try
-                {
-                    m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = true;
-                    m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = true;
-                    m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy = false;
+                m_application.ClientToolkitConfiguration.DecodeCustomDataTypes = true;
+                m_application.ClientToolkitConfiguration.DecodeDataTypeDictionaries = true;
+                m_application.ClientToolkitConfiguration.ReadNodesWithTypeNotInHierarchy = false;
 
-                    // create the session object with no security and anonymous login    
-                    m_session = m_application.CreateSession(Program.ServerUrl);
+                // create the session object with no security and anonymous login    
+                m_session = m_application.CreateSession(Program.ServerUrl);
+                if (m_session != null)
+                {
                     m_session.SessionName = SessionName;
 
                     await m_session.ConnectAsync(false, true).ConfigureAwait(false);
@@ -344,16 +433,16 @@ namespace SampleClient.Samples
                     m_session.CallCompleted += Session_CallCompleted;
                     Console.WriteLine("Session is connected.");
                 }
-                catch (Exception ex)
+                else
                 {
-                    Program.PrintException("CreateSession", ex);
-
-                    if (m_session != null)
-                    {
-                        m_session.Dispose();
-                        m_session = null;
-                    }
+                    Console.WriteLine("Session was not created!");
                 }
+            }
+            catch (Exception ex)
+            {
+                Program.PrintException("CreateSession", ex);
+
+                Dispose();
             }
         }
 
@@ -375,8 +464,8 @@ namespace SampleClient.Samples
                 m_session.CallCompleted -= Session_CallCompleted;
 
                 await m_session.DisconnectAsync(true).ConfigureAwait(false);
-                m_session.Dispose();
-                m_session = null;
+
+                Dispose();
 
                 Console.WriteLine("Session is disconnected.");
             }
@@ -407,5 +496,14 @@ namespace SampleClient.Samples
         }
 
         #endregion
+
+        /// <summary>
+        /// Cleanup resources used by this instance
+        /// </summary>
+        public void Dispose()
+        {
+            m_session?.Dispose();
+            m_session = null;
+        }
     }
 }
